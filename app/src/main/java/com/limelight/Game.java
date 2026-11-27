@@ -22,6 +22,13 @@ import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
+import com.limelight.binding.input.banner_controls.BannerControlsManager;
+import com.limelight.binding.input.banner_controls.BannerControlsProfile;
+import com.limelight.binding.input.banner_controls.BannerControlsProfileDialog;
+import com.limelight.binding.input.banner_controls.BannerControlsView;
+import com.limelight.binding.input.banner_controls.BannerInputDispatcher;
+import com.limelight.binding.input.banner_controls.BannerSessionPrefs;
+import com.limelight.binding.input.banner_controls.InGameControlsEditor;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
 import com.limelight.binding.video.CrashListener;
@@ -171,6 +178,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private ControllerHandler controllerHandler;
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
+    private BannerControlsManager bannerControlsManager;
+    private BannerSessionPrefs bannerSessionPrefs;
+    private BannerInputDispatcher bannerInputDispatcher;
+    private BannerControlsView bannerControlsView;
+    private InGameControlsEditor inGameControlsEditor;
+    private BannerControlsProfileDialog bannerProfileDialog;
+    private BannerControlsProfile pendingExportBannerProfile;
+    private String bannerGameKey;
+    private int currentMouseMode = 3;
+    private int nonDirectMouseMode = 3;
+    private static final int REQUEST_IMPORT_BANNER_ICP = 3001;
+    private static final int REQUEST_EXPORT_BANNER_ICP = 3002;
 
     private KeyBoardController keyBoardController;
 
@@ -734,6 +753,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
         }
 
+        bannerGameKey = BannerSessionPrefs.buildGameKey(uniqueId, appUUID, appId, appName);
+        if (prefConfig.useBannerControls) {
+            bannerControlsManager = new BannerControlsManager(this);
+            bannerSessionPrefs = new BannerSessionPrefs(this);
+        }
+
         int gamepadMask = ControllerHandler.getAttachedControllerMask(this);
         if (!prefConfig.multiController) {
             // Always set gamepad 1 present for when multi-controller is
@@ -741,7 +766,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // of gamepads removed and replugged at runtime.
             gamepadMask = 1;
         }
-        if (prefConfig.onscreenController) {
+        boolean bannerGamepadActive = false;
+        if (prefConfig.useBannerControls && bannerControlsManager != null && bannerSessionPrefs != null) {
+            int resolvedProfileId = bannerSessionPrefs.resolveActiveProfileId(bannerGameKey);
+            BannerControlsProfile resolvedProfile = resolvedProfileId > 0
+                    ? bannerControlsManager.getProfile(resolvedProfileId)
+                    : null;
+            bannerGamepadActive = resolvedProfile != null && bannerSessionPrefs.isControlsVisible(bannerGameKey);
+        }
+        if (prefConfig.onscreenController || bannerGamepadActive) {
             // If we're using OSC, always set at least gamepad 1.
             gamepadMask |= 1;
         }
@@ -833,7 +866,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             initMouseMode();
         }
 
-        if (prefConfig.onscreenController) {
+        if (prefConfig.useBannerControls && !onExternelDisplay) {
+            initBannerControls();
+        } else if (prefConfig.onscreenController) {
             // create virtual onscreen controller
             if (prefConfig.hideOSCWhenHasGamepad) {
                 if (!controllerHandler.hasController()) {
@@ -1131,8 +1166,248 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         keyBoardLayoutController.toggleVisibility();
     }
 
+    private void initBannerControls() {
+        if (!(rootView instanceof FrameLayout)) return;
+        FrameLayout root = (FrameLayout) rootView;
+        if (bannerControlsManager == null) bannerControlsManager = new BannerControlsManager(this);
+        if (bannerSessionPrefs == null) bannerSessionPrefs = new BannerSessionPrefs(this);
+        if (bannerGameKey == null) {
+            bannerGameKey = BannerSessionPrefs.buildGameKey(uniqueId, appUUID, appId, appName);
+        }
+
+        bannerInputDispatcher = new BannerInputDispatcher(new BannerInputDispatcher.InputSink() {
+            @Override
+            public void sendGamepadState(int buttonFlags, short leftStickX, short leftStickY,
+                                         short rightStickX, short rightStickY,
+                                         byte leftTrigger, byte rightTrigger) {
+                if (controllerHandler != null) {
+                    controllerHandler.reportOscState(
+                            buttonFlags, leftStickX, leftStickY, rightStickX, rightStickY,
+                            leftTrigger, rightTrigger);
+                }
+            }
+
+            @Override
+            public void sendKeyboardInput(short keyCode, byte keyDirection, byte modifier, byte flags) {
+                if (conn != null) {
+                    conn.sendKeyboardInput(keyCode, keyDirection, modifier, flags);
+                }
+            }
+
+            @Override
+            public void sendMouseButton(byte buttonId, boolean down) {
+                if (conn != null) {
+                    if (down) conn.sendMouseButtonDown(buttonId);
+                    else conn.sendMouseButtonUp(buttonId);
+                }
+            }
+
+            @Override
+            public void sendMouseMove(short deltaX, short deltaY) {
+                if (conn != null) {
+                    conn.sendMouseMove(deltaX, deltaY);
+                }
+            }
+
+            @Override
+            public void sendMouseScroll(short highResAmount) {
+                if (conn != null) {
+                    conn.sendMouseHighResScroll(highResAmount);
+                }
+            }
+
+            @Override
+            public void onShowAndroidKeyboard() {
+                runOnUiThread(() -> toggleKeyboard());
+            }
+
+            @Override
+            public void onToggleDirectTouch() {
+                runOnUiThread(() -> toggleDirectTouchMode());
+            }
+
+            @Override
+            public void onAltDirectTouchChanged(boolean active) {
+                runOnUiThread(() -> setDirectTouchActive(active));
+            }
+
+            @Override
+            public void onToggleGroup(String groupId) {
+                if (bannerControlsView == null || groupId == null) return;
+                BannerControlsProfile profile = bannerControlsView.getProfile();
+                if (profile != null) {
+                    boolean next = !profile.isGroupVisible(groupId);
+                    profile.setGroupVisible(groupId, next);
+                    profile.save();
+                    bannerControlsView.postInvalidate();
+                }
+            }
+        });
+
+        bannerControlsView = new BannerControlsView(this);
+        bannerControlsView.setDispatcher(bannerInputDispatcher);
+        View bgTouch = findViewById(R.id.backgroundTouchView);
+        bannerControlsView.setEmptyAreaTouchListener(event -> onTouch(bgTouch != null ? bgTouch : bannerControlsView, event));
+
+        bannerControlsView.setOverlayOpacity(bannerSessionPrefs.getOverlayOpacity());
+        bannerControlsView.setVisualStyle(bannerSessionPrefs.getVisualStyle());
+        bannerControlsView.setHapticsEnabled(bannerSessionPrefs.isHapticsEnabled());
+        bannerControlsView.setAutoHideTimeoutEnabled(bannerSessionPrefs.isAutoHideTimeoutEnabled());
+        bannerControlsView.setSwipeButtonsEnabled(bannerSessionPrefs.isSwipeButtonsEnabled());
+        bannerControlsView.setSwipeDpadEnabled(bannerSessionPrefs.isSwipeDpadEnabled());
+        bannerControlsView.setSwipeSticksEnabled(bannerSessionPrefs.isSwipeSticksEnabled());
+
+        int activeProfileId = bannerSessionPrefs.resolveActiveProfileId(bannerGameKey);
+        BannerControlsProfile activeProfile = activeProfileId > 0 ? bannerControlsManager.getProfile(activeProfileId) : null;
+        bannerControlsView.setProfile(activeProfile);
+
+        boolean shouldShow = bannerSessionPrefs.isControlsVisible(bannerGameKey)
+                && !(prefConfig.hideOSCWhenHasGamepad && controllerHandler != null && controllerHandler.hasController());
+        bannerControlsView.setShowTouchscreenControls(shouldShow);
+
+        int insertIdx = Math.min(root.getChildCount(), Math.max(0, root.indexOfChild(streamContainer) + 1));
+        root.addView(bannerControlsView, insertIdx);
+    }
+
+    public boolean isUsingBannerControls() {
+        return prefConfig != null && prefConfig.useBannerControls && !onExternelDisplay;
+    }
+
+    public void toggleDirectTouchMode() {
+        setDirectTouchActive(currentMouseMode != 1);
+    }
+
+    public void setDirectTouchActive(boolean direct) {
+        if (!allowChangeMouseMode) return;
+        if (direct) {
+            if (currentMouseMode != 1) {
+                applyMouseMode(1);
+            }
+        } else if (currentMouseMode == 1) {
+            applyMouseMode(nonDirectMouseMode == 1 ? 3 : nonDirectMouseMode);
+        }
+    }
+
+    public void toggleBannerControls() {
+        if (bannerControlsView == null) {
+            initBannerControls();
+            if (bannerControlsView == null) return;
+        }
+        boolean next = !bannerControlsView.isShowTouchscreenControls();
+        bannerControlsView.setShowTouchscreenControls(next);
+        if (bannerSessionPrefs != null) {
+            bannerSessionPrefs.setControlsVisible(bannerGameKey, next);
+        }
+    }
+
+    public void showBannerControlsDialog() {
+        if (bannerControlsView == null) {
+            initBannerControls();
+            if (bannerControlsView == null) return;
+        }
+        bannerProfileDialog = new BannerControlsProfileDialog(
+                this,
+                bannerControlsManager,
+                bannerSessionPrefs,
+                bannerGameKey,
+                appName,
+                bannerControlsView,
+                new BannerControlsProfileDialog.Callbacks() {
+                    @Override
+                    public void onProfileSelected(BannerControlsProfile profile) {
+                        if (bannerControlsView != null && profile != null) {
+                            bannerControlsView.setShowTouchscreenControls(true);
+                            bannerSessionPrefs.setControlsVisible(bannerGameKey, true);
+                        }
+                    }
+
+                    @Override
+                    public void onControlsVisibilityChanged(boolean visible) {}
+
+                    @Override
+                    public void onSettingsChanged() {}
+
+                    @Override
+                    public Runnable getEditLayoutAction() {
+                        return () -> openBannerControlsEditor();
+                    }
+
+                    @Override
+                    public void onRequestImportIcp() {
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*");
+                        startActivityForResult(intent, REQUEST_IMPORT_BANNER_ICP);
+                    }
+
+                    @Override
+                    public void onRequestExportIcp(BannerControlsProfile profile) {
+                        pendingExportBannerProfile = profile;
+                        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("application/json");
+                        intent.putExtra(Intent.EXTRA_TITLE, profile.getName() + ".icp");
+                        startActivityForResult(intent, REQUEST_EXPORT_BANNER_ICP);
+                    }
+                });
+        bannerProfileDialog.show();
+    }
+
+    public void openBannerControlsEditor() {
+        if (bannerControlsView == null) {
+            initBannerControls();
+            if (bannerControlsView == null) return;
+        }
+        if (!(rootView instanceof FrameLayout)) return;
+        if (inGameControlsEditor != null && inGameControlsEditor.isActive()) {
+            inGameControlsEditor.dismiss();
+            return;
+        }
+        inGameControlsEditor = new InGameControlsEditor(this, (FrameLayout) rootView, bannerControlsView,
+                () -> {
+                    inGameControlsEditor = null;
+                    hideSystemUi(50);
+                });
+        inGameControlsEditor.show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_IMPORT_BANNER_ICP && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            if (bannerControlsManager == null) bannerControlsManager = new BannerControlsManager(this);
+            BannerControlsProfile imported = bannerControlsManager.importProfileFromUri(data.getData());
+            if (imported != null) {
+                Toast.makeText(this, "Imported: " + imported.getName(), Toast.LENGTH_SHORT).show();
+                if (bannerControlsView != null) {
+                    bannerControlsView.setProfile(imported);
+                    bannerControlsView.setShowTouchscreenControls(true);
+                }
+                if (bannerSessionPrefs != null) {
+                    bannerSessionPrefs.saveActiveProfileSelection(bannerGameKey, imported.id);
+                    bannerSessionPrefs.setControlsVisible(bannerGameKey, true);
+                }
+                if (bannerProfileDialog != null) bannerProfileDialog.refreshAfterExternalImport(imported);
+            } else {
+                Toast.makeText(this, "Failed to import .icp profile", Toast.LENGTH_SHORT).show();
+            }
+        } else if (requestCode == REQUEST_EXPORT_BANNER_ICP && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            if (bannerControlsManager != null && pendingExportBannerProfile != null
+                    && bannerControlsManager.exportProfileToUri(pendingExportBannerProfile, data.getData())) {
+                Toast.makeText(this, "Exported: " + pendingExportBannerProfile.getName(), Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Failed to export .icp profile", Toast.LENGTH_SHORT).show();
+            }
+            pendingExportBannerProfile = null;
+        }
+    }
+
     //显示隐藏虚拟手柄控制器
     public void toggleVirtualController(){
+        if (isUsingBannerControls()) {
+            toggleBannerControls();
+            return;
+        }
         if (virtualController==null) {
             initVirtualController();
             prefConfig.onscreenController=true;
@@ -1195,6 +1470,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Refresh layout of OSC for possible new screen size
             virtualController.refreshLayout();
         }
+        if (bannerControlsView != null && bannerControlsView.getProfile() != null) {
+            bannerControlsView.post(() -> {
+                if (bannerControlsView != null && bannerControlsView.getProfile() != null) {
+                    bannerControlsView.getProfile().invalidateElements();
+                    bannerControlsView.invalidate();
+                }
+            });
+        }
 
         if(keyBoardController != null){
             keyBoardController.refreshLayout();
@@ -1223,6 +1506,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 if (virtualController != null) {
                     virtualController.hide();
+                }
+                if (bannerControlsView != null) {
+                    bannerControlsView.releaseAllInputs();
+                    bannerControlsView.setVisibility(View.GONE);
                 }
 
                 if (keyBoardController != null && keyBoardController.shown) {
@@ -1259,6 +1546,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 if (virtualController != null) {
                     virtualController.show();
+                }
+                if (bannerControlsView != null && bannerSessionPrefs != null) {
+                    boolean show = bannerSessionPrefs.isControlsVisible(bannerGameKey);
+                    bannerControlsView.setShowTouchscreenControls(show);
                 }
 
                 if (keyBoardController != null && keyBoardController.shown) {
@@ -1744,6 +2035,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        if (bannerControlsView != null) {
+            bannerControlsView.releaseAllInputs();
+        }
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -1764,6 +2058,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
 
+        if (inGameControlsEditor != null && inGameControlsEditor.isActive()) {
+            inGameControlsEditor.dismiss();
+        }
+        if (bannerControlsView != null) {
+            bannerControlsView.releaseAllInputs();
+        }
         if (virtualController != null) {
             virtualController.hide();
         }
@@ -3986,6 +4286,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
+        if (inGameControlsEditor != null && inGameControlsEditor.isActive()) {
+            inGameControlsEditor.dismiss();
+            return;
+        }
         if(prefConfig.enableBackMenu){
             showGameMenu(null);
             return;
@@ -4166,6 +4470,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void applyMouseMode(int mode) {
+        currentMouseMode = mode;
+        if (mode != 1 && mode != 5) {
+            nonDirectMouseMode = mode;
+        }
         switch (mode) {
             case 0: // Multi-touch
                 prefConfig.enableMultiTouchScreen = true;

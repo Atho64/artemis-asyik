@@ -654,8 +654,19 @@
     <PreferenceCategory
         android:key="category_onscreen_controls"
         android:title="@string/category_on_screen_controls_settings"
-        app:initialExpandedChildrenCount="1"
+        app:initialExpandedChildrenCount="3"
         app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_use_banner_controls"
+            android:summary="@string/summary_checkbox_use_banner_controls"
+            android:title="@string/title_checkbox_use_banner_controls"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="pref_manage_banner_controls"
+            android:summary="@string/summary_manage_banner_controls"
+            android:title="@string/title_manage_banner_controls"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_show_onscreen_controls"

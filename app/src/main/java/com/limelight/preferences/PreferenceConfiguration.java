@@ -58,6 +58,8 @@ public class PreferenceConfiguration {
     private static final String OSC_OPACITY_PREF_STRING = "seekbar_osc_opacity";
     private static final String LANGUAGE_PREF_STRING = "list_languages";
     private static final String SMALL_ICONS_PREF_STRING = "checkbox_small_icon_mode";
+    private static final String USE_BANNER_CONTROLS_PREF_STRING = "checkbox_use_banner_controls";
+    private static final boolean DEFAULT_USE_BANNER_CONTROLS = true;
     private static final String MULTI_CONTROLLER_PREF_STRING = "checkbox_multi_controller";
     static final String AUDIO_CONFIG_PREF_STRING = "list_audio_config";
     private static final String USB_DRIVER_PREF_SRING = "checkbox_usb_driver";
@@ -332,6 +334,8 @@ public class PreferenceConfiguration {
 
     //禁用内置的特殊指令
     public boolean disableDefaultExtraKeys;
+
+    public boolean useBannerControls;
 
     //强制使用设备自身的震动马达
     public boolean enableDeviceRumble;
@@ -918,6 +922,7 @@ private static int getFramePacingValue(Context context) {
                 break;
         }
         config.onscreenController = prefs.getBoolean(ONSCREEN_CONTROLLER_PREF_STRING, DEFAULT_ONSCREEN_CONTROLLER);
+        config.useBannerControls = prefs.getBoolean(USE_BANNER_CONTROLS_PREF_STRING, DEFAULT_USE_BANNER_CONTROLS);
         config.hideOSCWhenHasGamepad = prefs.getBoolean(CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD, DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD);
         config.onlyL3R3 = prefs.getBoolean(ONLY_L3_R3_PREF_STRING, ONLY_L3_R3_DEFAULT);
         config.showGuideButton = prefs.getBoolean(SHOW_GUIDE_BUTTON_PREF_STRING, SHOW_GUIDE_BUTTON_DEFAULT);

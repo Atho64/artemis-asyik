@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "minEditorVersion": 2,
+  "id": 3,
+  "name": "PC Gamepad (K+M)",
+  "cursorSpeed": 1.1,
+  "customAccentEnabled": false,
+  "customAccentColor": -11549705,
+  "groups": [],
+  "elements": [
+    {"type": "STICK", "shape": "CIRCLE", "bindings": ["KEY_W", "KEY_D", "KEY_S", "KEY_A"], "scale": 1.25, "x": 0.15, "y": 0.58, "deadZone": 0.15},
+    {"type": "TRACKPAD", "shape": "CIRCLE", "bindings": ["MOUSE_MOVE_UP", "MOUSE_MOVE_RIGHT", "MOUSE_MOVE_DOWN", "MOUSE_MOVE_LEFT"], "scale": 1.35, "x": 0.72, "y": 0.65},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_ESC"], "scale": 0.9, "x": 0.08, "y": 0.12, "text": "ESC"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_TAB"], "scale": 0.9, "x": 0.18, "y": 0.12, "text": "TAB"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["SHOW_ANDROID_KEYBOARD"], "scale": 0.9, "x": 0.29, "y": 0.12, "text": "KBD"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_SHIFT_L"], "scale": 0.95, "x": 0.08, "y": 0.30, "text": "SHIFT"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_CTRL_L"], "scale": 0.95, "x": 0.19, "y": 0.30, "text": "CTRL"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_LEFT_BUTTON"], "scale": 1.15, "x": 0.89, "y": 0.72, "text": "LMB", "mouseMoveMode": true},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_RIGHT_BUTTON"], "scale": 1.05, "x": 0.90, "y": 0.45, "text": "RMB", "mouseMoveMode": true},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_E"], "scale": 1.0, "x": 0.78, "y": 0.38, "text": "E"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_F"], "scale": 1.0, "x": 0.66, "y": 0.38, "text": "F"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_SPACE"], "scale": 1.05, "x": 0.80, "y": 0.86, "text": "SPC"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_R"], "scale": 0.95, "x": 0.91, "y": 0.24, "text": "R"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_ENTER"], "scale": 0.9, "x": 0.50, "y": 0.12, "text": "ENTER"}
+  ]
+}

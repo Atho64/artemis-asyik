@@ -325,6 +325,14 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     game::rotateScreen));
         }
 
+        if (!game.isOnExternalDisplay() && game.isUsingBannerControls()) {
+            options.add(new MenuOption(getString(R.string.game_menu_controls_profiles), false, () -> {
+                hideMenu();
+                game.showBannerControlsDialog();
+            }));
+            options.add(new MenuOption(getString(R.string.game_menu_edit_controls_layout), true, game::openBannerControlsEditor));
+        }
+
         options.add(new MenuOption(getString(R.string.game_menu_advanced), true,
                 () -> showAdvancedMenu(device)));
 

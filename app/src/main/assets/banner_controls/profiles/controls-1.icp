@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "minEditorVersion": 2,
+  "id": 1,
+  "name": "Virtual Gamepad",
+  "cursorSpeed": 1.0,
+  "customAccentEnabled": true,
+  "customAccentColor": -11549705,
+  "themeColor": -11549705,
+  "groups": [],
+  "elements": [
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["GAMEPAD_BUTTON_L2"], "scale": 1.15, "x": 0.08, "y": 0.11, "text": "LT"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["GAMEPAD_BUTTON_L1"], "scale": 1.15, "x": 0.20, "y": 0.11, "text": "LB"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["GAMEPAD_BUTTON_R1"], "scale": 1.15, "x": 0.80, "y": 0.11, "text": "RB"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["GAMEPAD_BUTTON_R2"], "scale": 1.15, "x": 0.92, "y": 0.11, "text": "RT"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["GAMEPAD_BUTTON_SELECT"], "scale": 0.9, "x": 0.42, "y": 0.10, "text": "SEL"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_GUIDE"], "scale": 0.85, "x": 0.50, "y": 0.10, "text": "HOME"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["GAMEPAD_BUTTON_START"], "scale": 0.9, "x": 0.58, "y": 0.10, "text": "START"},
+    {"type": "STICK", "shape": "CIRCLE", "bindings": ["GAMEPAD_LEFT_THUMB_UP", "GAMEPAD_LEFT_THUMB_RIGHT", "GAMEPAD_LEFT_THUMB_DOWN", "GAMEPAD_LEFT_THUMB_LEFT"], "scale": 1.25, "x": 0.15, "y": 0.48, "deadZone": 0.12},
+    {"type": "D_PAD", "shape": "CIRCLE", "bindings": ["GAMEPAD_DPAD_UP", "GAMEPAD_DPAD_RIGHT", "GAMEPAD_DPAD_DOWN", "GAMEPAD_DPAD_LEFT"], "scale": 1.05, "x": 0.29, "y": 0.77},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_L3"], "scale": 0.85, "x": 0.08, "y": 0.83, "text": "L3"},
+    {"type": "STICK", "shape": "CIRCLE", "bindings": ["GAMEPAD_RIGHT_THUMB_UP", "GAMEPAD_RIGHT_THUMB_RIGHT", "GAMEPAD_RIGHT_THUMB_DOWN", "GAMEPAD_RIGHT_THUMB_LEFT"], "scale": 1.15, "x": 0.71, "y": 0.75, "deadZone": 0.12},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_R3"], "scale": 0.85, "x": 0.92, "y": 0.83, "text": "R3"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_Y"], "scale": 1.05, "x": 0.85, "y": 0.36, "text": "Y", "customColor": -24576},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_X"], "scale": 1.05, "x": 0.78, "y": 0.50, "text": "X", "customColor": -14575885},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_B"], "scale": 1.05, "x": 0.92, "y": 0.50, "text": "B", "customColor": -1754827},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["GAMEPAD_BUTTON_A"], "scale": 1.05, "x": 0.85, "y": 0.64, "text": "A", "customColor": -10044566}
+  ]
+}

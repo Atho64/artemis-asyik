@@ -43,6 +43,11 @@ import android.view.WindowInsets;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import com.limelight.binding.input.banner_controls.BannerControlsManager;
+import com.limelight.binding.input.banner_controls.BannerControlsProfile;
+import com.limelight.binding.input.banner_controls.BannerControlsProfileDialog;
+import com.limelight.binding.input.banner_controls.BannerSessionPrefs;
+
 import com.google.gson.Gson;
 import com.limelight.DebugInfoActivity;
 import com.limelight.BuildConfig;
@@ -166,6 +171,9 @@ public class StreamSettings extends AppCompatActivity {
         private boolean nativeFramerateShown = false;
 
         private PreferenceConfiguration prevPrefConfig;
+        private BannerControlsManager bannerControlsManager;
+        private BannerControlsProfileDialog bannerProfileDialog;
+        private BannerControlsProfile pendingExportBannerProfile;
 
         public SettingsFragment(PreferenceConfiguration prefCfg) {
             prevPrefConfig = prefCfg;
@@ -846,6 +854,56 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_manage_banner_controls");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Context ctx = requireContext();
+                    bannerControlsManager = new BannerControlsManager(ctx);
+                    BannerSessionPrefs sessionPrefs = new BannerSessionPrefs(ctx);
+                    bannerProfileDialog = new BannerControlsProfileDialog(
+                            ctx,
+                            bannerControlsManager,
+                            sessionPrefs,
+                            null,
+                            null,
+                            null,
+                            new BannerControlsProfileDialog.Callbacks() {
+                                @Override
+                                public void onProfileSelected(BannerControlsProfile profile) {
+                                    if (profile != null) {
+                                        sessionPrefs.setDefaultProfileId(profile.id);
+                                    }
+                                }
+
+                                @Override
+                                public void onControlsVisibilityChanged(boolean visible) {}
+
+                                @Override
+                                public void onSettingsChanged() {}
+
+                                @Override
+                                public void onRequestImportIcp() {
+                                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                                    intent.setType("*/*");
+                                    startActivityForResult(intent, REQUEST_IMPORT_BANNER_ICP);
+                                }
+
+                                @Override
+                                public void onRequestExportIcp(BannerControlsProfile profile) {
+                                    pendingExportBannerProfile = profile;
+                                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                                    intent.setType("application/json");
+                                    intent.putExtra(Intent.EXTRA_TITLE, profile.getName() + ".icp");
+                                    startActivityForResult(intent, REQUEST_EXPORT_BANNER_ICP);
+                                }
+                            });
+                    bannerProfileDialog.show();
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_debug_info");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -994,10 +1052,33 @@ public class StreamSettings extends AppCompatActivity {
 
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
+        int REQUEST_IMPORT_BANNER_ICP = 2001;
+        int REQUEST_EXPORT_BANNER_ICP = 2002;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == REQUEST_IMPORT_BANNER_ICP && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                if (bannerControlsManager == null) bannerControlsManager = new BannerControlsManager(requireContext());
+                BannerControlsProfile imported = bannerControlsManager.importProfileFromUri(data.getData());
+                if (imported != null) {
+                    Toast.makeText(getActivity(), "Imported profile: " + imported.getName(), Toast.LENGTH_SHORT).show();
+                    if (bannerProfileDialog != null) bannerProfileDialog.refreshAfterExternalImport(imported);
+                } else {
+                    Toast.makeText(getActivity(), "Failed to import .icp profile", Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+            if (requestCode == REQUEST_EXPORT_BANNER_ICP && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                if (bannerControlsManager != null && pendingExportBannerProfile != null
+                        && bannerControlsManager.exportProfileToUri(pendingExportBannerProfile, data.getData())) {
+                    Toast.makeText(getActivity(), "Exported: " + pendingExportBannerProfile.getName(), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(getActivity(), "Failed to export .icp profile", Toast.LENGTH_SHORT).show();
+                }
+                pendingExportBannerProfile = null;
+                return;
+            }
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
                 try {
                     Uri uri = data.getData();

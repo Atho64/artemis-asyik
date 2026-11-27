@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "minEditorVersion": 2,
+  "id": 4,
+  "name": "FPS / Shooter (Dynamic)",
+  "cursorSpeed": 1.35,
+  "customAccentEnabled": true,
+  "customAccentColor": -1754827,
+  "themeColor": -1754827,
+  "groups": [],
+  "elements": [
+    {"type": "DYNAMIC_STICK", "shape": "CIRCLE", "bindings": ["KEY_W", "KEY_D", "KEY_S", "KEY_A"], "x": 0.20, "y": 0.62, "areaWidthRatio": 0.36, "areaHeightRatio": 0.66, "stickRadiusRatio": 0.13, "deadZone": 0.10, "outerRingBinding": "KEY_SHIFT_L"},
+    {"type": "MOUSE_AREA", "shape": "RECT", "bindings": ["NONE", "NONE", "NONE", "NONE"], "x": 0.74, "y": 0.45, "areaWidthRatio": 0.50, "areaHeightRatio": 0.72, "mouseSensitivity": 1.30},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_LEFT_BUTTON"], "scale": 1.35, "x": 0.89, "y": 0.76, "text": "FIRE", "mouseMoveMode": true, "swipeable": false},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_LEFT_BUTTON"], "scale": 1.05, "x": 0.10, "y": 0.28, "text": "FIRE L", "mouseMoveMode": true},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_RIGHT_BUTTON"], "scale": 1.10, "x": 0.90, "y": 0.48, "text": "ADS", "mouseMoveMode": true},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_R"], "scale": 0.95, "x": 0.77, "y": 0.80, "text": "R"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_SPACE"], "scale": 1.0, "x": 0.78, "y": 0.60, "text": "JMP"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_C"], "scale": 0.95, "x": 0.67, "y": 0.78, "text": "CRH"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["KEY_G"], "scale": 0.90, "x": 0.67, "y": 0.58, "text": "GRN"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_1"], "scale": 0.85, "x": 0.42, "y": 0.12, "text": "1"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_2"], "scale": 0.85, "x": 0.50, "y": 0.12, "text": "2"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_3"], "scale": 0.85, "x": 0.58, "y": 0.12, "text": "3"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_ESC"], "scale": 0.85, "x": 0.08, "y": 0.12, "text": "ESC"}
+  ]
+}

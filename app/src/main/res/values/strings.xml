@@ -743,4 +743,11 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+
+    <string name="title_checkbox_use_banner_controls">Use Modern Controls Overlay</string>
+    <string name="summary_checkbox_use_banner_controls">Customizable GameHub-style layouts, profiles, macros, dynamic sticks, and per-game persistence (Recommended)</string>
+    <string name="title_manage_banner_controls">Manage Control Profiles &amp; Layouts</string>
+    <string name="summary_manage_banner_controls">Switch presets, configure opacity/style/swipes, or import/export .icp profiles</string>
+    <string name="game_menu_controls_profiles">On-Screen Controls (Profiles &amp; Settings)</string>
+    <string name="game_menu_edit_controls_layout">Edit On-Screen Layout</string>
 </resources>

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "minEditorVersion": 2,
+  "id": 5,
+  "name": "RTS / Desktop",
+  "cursorSpeed": 1.25,
+  "customAccentEnabled": false,
+  "customAccentColor": -11549705,
+  "groups": [],
+  "elements": [
+    {"type": "MOUSE_AREA", "shape": "RECT", "bindings": ["NONE", "NONE", "NONE", "NONE"], "x": 0.54, "y": 0.48, "areaWidthRatio": 0.62, "areaHeightRatio": 0.70, "mouseSensitivity": 1.25},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["MOUSE_LEFT_BUTTON"], "scale": 1.15, "x": 0.11, "y": 0.72, "text": "LMB"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["MOUSE_RIGHT_BUTTON"], "scale": 1.15, "x": 0.11, "y": 0.86, "text": "RMB"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["TOGGLE_DIRECT_TOUCH"], "scale": 0.95, "x": 0.11, "y": 0.12, "text": "DIRECT", "toggleSwitch": true},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["SHOW_ANDROID_KEYBOARD"], "scale": 0.95, "x": 0.23, "y": 0.12, "text": "KBD"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_CTRL_L"], "scale": 0.95, "x": 0.11, "y": 0.30, "text": "CTRL", "toggleSwitch": true},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_SHIFT_L"], "scale": 0.95, "x": 0.11, "y": 0.43, "text": "SHIFT", "toggleSwitch": true},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_ALT_L"], "scale": 0.95, "x": 0.11, "y": 0.56, "text": "ALT", "toggleSwitch": true},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_SCROLL_UP"], "scale": 0.90, "x": 0.91, "y": 0.36, "text": "SCR+"},
+    {"type": "BUTTON", "shape": "CIRCLE", "bindings": ["MOUSE_SCROLL_DOWN"], "scale": 0.90, "x": 0.91, "y": 0.52, "text": "SCR-"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_SPACE"], "scale": 1.0, "x": 0.89, "y": 0.72, "text": "SPACE"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_ENTER"], "scale": 1.0, "x": 0.89, "y": 0.86, "text": "ENTER"},
+    {"type": "BUTTON", "shape": "ROUND_RECT", "bindings": ["KEY_ESC"], "scale": 0.90, "x": 0.91, "y": 0.12, "text": "ESC"}
+  ]
+}
